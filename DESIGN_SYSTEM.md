@@ -47,3 +47,11 @@ The professional pages share section and row spacing tokens. Keep project artwor
 The HWC illustration keeps its dark technical flow above three illustrated steps. At small widths both sequences stack. The timeline uses the same role, date, location and disclosure patterns for each employer. Keep disclosure controls keyboard accessible and at least 44px tall.
 
 Use prominent focus outlines on both light and dark surfaces. The slide controls accept left and right arrows when focused, announce positions and retain focus at endpoints. The journal’s metadata wraps independently from the title. All primary reading content is available without animation.
+
+## V6 recruiter views and sharing
+
+Keep the three-line headline and trefoil together. The introduction names disciplines and target roles. Graduation gets a separate line. At small widths omit secondary arrow icons to keep contact easy to reach.
+
+Use the shared All, Software Engineering and Product Management buttons with aria-pressed. Preserve all disciplines and both case-study sections. Place role-specific links beneath the selector and lead with the matching approved PDF. Compact résumé menus use native details and summary. Suppress empty menus.
+
+Use scripts/social.mjs for the six 1200 × 630 cards. Keep titles in the left column, the JS signature above and one wireframe on the right. Check the artwork at message-preview size. Use the collection image as a fallback for related pages.

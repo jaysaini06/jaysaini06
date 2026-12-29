@@ -51,7 +51,7 @@ export function Downloads({ compact = false }: { compact?: boolean }) {
         .map((f) => (
           <div key={f.href}>
             <strong>{f.name} Résumé</strong>
-            <a href={f.href} aria-label={"View " + f.name + " résumé PDF"}>
+            <a href={f.href} aria-label={"View PDF of " + f.name + " résumé"}>
               View PDF
             </a>
             <a

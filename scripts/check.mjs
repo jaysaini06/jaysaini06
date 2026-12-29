@@ -18,13 +18,30 @@ try {
     }).observe({ type: "layout-shift", buffered: true });
   });
   const titles = new Set();
+  for (const role of ["swe", "pm"]) {
+    const file = "jay-saini-" + role + "-resume.pdf";
+    for (const suffix of ["", "?download"]) {
+      const response = await context.request.get("/resumes/" + role + suffix);
+      assert.equal(response.status(), 200);
+      assert.equal(response.headers()["content-type"], "application/pdf");
+      assert.equal(
+        response.headers()["content-disposition"],
+        (suffix ? "attachment" : "inline") + '; filename="' + file + '"',
+      );
+      assert.match(response.headers()["x-robots-tag"], /\bnoindex\b/);
+      assert.deepEqual(
+        await response.body(),
+        readFileSync("source-materials/resume-review/" + file),
+      );
+    }
+  }
   for (const path of [
     "/.env",
     "/.git/config",
     "/.qa/prepare.py",
     ...["swe", "pm"].flatMap((role) => [
-      "/resumes/" + role,
-      "/resumes/" + role + "?download",
+      "/.env.local",
+      "/resumes/unknown",
       "/approved-resumes/jay-saini-" + role + "-resume.pdf",
     ]),
   ])
@@ -77,9 +94,7 @@ try {
         assert.match(res.headers()["x-robots-tag"], /noindex/);
         assert.equal(res.headers()["x-content-type-options"], "nosniff");
         assert.equal(
-          await page
-            .locator('link[rel=canonical],a[href^="/resumes/"],a[href^="tel:"]')
-            .count(),
+          await page.locator('link[rel=canonical],a[href^="tel:"]').count(),
           0,
         );
         for (const name of [

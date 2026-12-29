@@ -1,4 +1,4 @@
-# V5 publication checklist
+# V6 publication checklist
 
 ## Owner-supplied and displayed
 
@@ -21,7 +21,7 @@ The four fields of study, four degree designations, expected May 2028 graduation
 - [ ] Hold Columbia until quotation sources and image rights are confirmed and the owner approves publication.
 - [ ] Optional metadata updates include the exact date for America (Fall 2026 supplied), the poetry presentation date and the climate paper date. Keep exact dates absent until supplied.
 - [ ] Review the approved works’ edition details and citation locators before external release. Internal matching does not verify quotations or establish originality.
-- [ ] Confirm individual Augment capabilities, supply optional approved project images and portrait, and add sanitized jay-saini-swe-resume.pdf and jay-saini-pm-resume.pdf when ready. Set SITE_URL before deployment.
+- [ ] Confirm individual Augment capabilities, supply optional approved project images and portrait. Follow the approval and indexing steps in README.md.
 
 ## Beyond
 
@@ -29,3 +29,10 @@ The four fields of study, four degree designations, expected May 2028 graduation
 - [x] Identify Eternal Stones as in development, late 2027 as a target and the image as concept artwork.
 - [x] Check both supplied retailer URLs per book and show only historical podcast distribution text.
 - [ ] Revisit the release window, artwork approval and retailer availability before a future public launch.
+
+## V6 launch gates
+
+- [x] Both supplied (1) files list four programs and expected 2028. Neither contains a phone number. Keep May 2028 on the site and preserve the originals.
+- [x] Both review copies approved and enabled locally. Verified inline responses, download names, file contents and role order.
+- [ ] Confirm LinkedIn and both Amazon destinations manually. Restore the Augment repository link only when publicly reachable.
+- [ ] Approve the final HTTPS origin and production release. Enable indexing only on that build and validate previews, social cards, canonicals and sitemap externally.

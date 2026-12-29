@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import { BeyondPreview } from "@/components/BeyondPreview";
 import { LibraryPreview } from "@/components/Library";
 import { Journey, Qualifications, Impact } from "@/components/Editorial";
@@ -15,6 +16,7 @@ export const metadata = meta(
     " Explore software engineering and product management work.",
 );
 export default function Home() {
+  preload("/knot.svg", { as: "image", fetchPriority: "high" });
   return (
     <>
       <Schema
@@ -42,10 +44,13 @@ export default function Home() {
             </span>{" "}
             <span>All curiosity.</span>
           </h1>
-          <p>{profile.intro}</p>
+          <p>
+            I study computer science, business analytics, creative writing, and
+            political science at Purdue. I’m interested in software engineering
+            and product management.
+          </p>
           <div className="careerLine">
-            Software engineering &amp; product management{" "}
-            <span>· Expected {profile.graduation}</span>
+            Expected graduation <span>· {profile.graduation}</span>
           </div>
           <div className="actions">
             <CTA href="/projects">View projects</CTA>

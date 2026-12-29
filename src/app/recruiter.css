@@ -93,3 +93,11 @@
     padding-inline: 14px;
   }
 }
+@media (max-width: 420px) {
+  .hero .actions a:not(.btn) svg {
+    display: none;
+  }
+  .hero .actions {
+    column-gap: 13px;
+  }
+}

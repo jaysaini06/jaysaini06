@@ -1,3 +1,29 @@
+# Portfolio V6 · Recruiter experience and launch readiness
+
+Local production preview at http://127.0.0.1:3225. No deployment or push. The separate Augment checkout was left alone.
+
+## First impression and accuracy
+
+The first screen identifies Jay, Purdue, his disciplines, target roles and expected May 2028 graduation. Projects and contact are direct actions. All is the default. Software Engineering and Product Management reorder disciplines, link to selected evidence, change project and HWC emphasis and prioritize case-study sections without removing qualifications.
+
+Reviewed employer and project wording against supplied records. Keep the two Best Buy roles distinct and preserve planned Augment features pending confirmation. All four programs are pursued, with 42 completed courses displayed. Eternal Stones remains in development. The Apple report retains its academic draft disclosure. The restricted presentation, internal notes and podcast audio remain unavailable.
+
+Both original filenames include (1). Both already list four programs and the expected year. Neither contained a phone number. The metadata-cleaned review copies matched the originals in rendered pixels and selectable text. Only SWE carries the HWC result. Both copies were approved and staged locally on December 29, 2026. Contact, homepage and case-study controls require matching server-side file digests. See README.md for replacement and withdrawal.
+
+## Verification
+
+- ESLint, strict TypeScript and the Next.js production build passed. Chromium checked 20 routes plus missing pages across 375, 390, 768, 1024, 1440 and 1920 pixels. Automated axe scans passed at 375 and 1440. Internal link, reader, approved download, course count and private-path assertions passed.
+- Chromium, Firefox and Playwright WebKit passed desktop and mobile smoke checks for fonts, artwork, reduced motion, keyboard interactions, navigation, role emphasis and the Apple reader and PDF. WebKit approximates Safari. A public PDF fixture exercised the isolated approval handler, inline and attachment responses, digest rejection and keyboard résumé disclosure. The local preview serves both approved copies. All three engines downloaded matching files and verified role ordering.
+- Local Chromium at 390 pixels with cold cache, 100 ms latency and 4 Mbps download recorded 1.18 s LCP, 0.00064 cumulative layout shift, 199 kB transferred JavaScript and 31 ms from selector activation through two animation frames. This is a synthetic sample, not field INP. The home page prioritizes the knot SVG, retains local variable fonts and preserves motion preferences.
+- Verified distinct titles, descriptions, preview metadata, JSON-LD parsing, security headers, disabled indexing and the production origin configuration gate. Reviewed all six social cards at reduced size. Test live unfurls after domain approval.
+- GitHub profile and Barnes & Noble returned 200. LinkedIn returned 999 and Amazon returned 503 to automated requests. Check these manually. The Augment repository URL returned 404 and was removed from public navigation pending confirmation.
+
+## Launch decisions
+
+Provision the approved copies and matching digests separately when hosting is authorized. Confirm the domain and hosting configuration, review external destinations and authorize release separately. Keep previews excluded from search. Follow README.md and CONTENT_CHECKLIST.md for production verification and outstanding content approvals.
+
+---
+
 # Portfolio V5 · Refinement and verification
 
 Preview at http://127.0.0.1:3224. All existing routes and approved publications remain available. No deployment, push or Augment access occurred. No résumé documents were changed. The configured public résumé directory was empty.
