@@ -1,0 +1,54 @@
+import type { Entry } from "./graph";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { ink } from "./Geometry";
+export function Panel({
+  item,
+  worlds,
+  select,
+}: {
+  item: Entry;
+  worlds: Entry[];
+  select: (e: Entry) => void;
+}) {
+  return (
+    <article className="cv-info">
+      <div>
+        <div className="cv-mono">{item.category}</div>
+        <h2>{item.title}</h2>
+        <a href={item.href}>
+          Explore{" "}
+          {
+            (
+              {
+                about: "profile",
+                experience: "experience",
+                education: "education",
+                projects: "case study",
+                writing: "writing",
+                beyond: "Beyond",
+              } as Record<string, string>
+            )[item.href.split("/")[1].split("#")[0]]
+          }{" "}
+          <ArrowUpRight size={17} />
+        </a>
+      </div>
+      <div>
+        <p>{item.body}</p>
+        <p>{item.why}</p>
+        {!worlds.includes(item) && (
+          <div className="cv-related">
+            {item.worlds.map((i) => (
+              <button
+                key={i}
+                style={{ color: ink[i] }}
+                onClick={() => select(worlds[i])}
+              >
+                {worlds[i].title} <ArrowRight size={15} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}

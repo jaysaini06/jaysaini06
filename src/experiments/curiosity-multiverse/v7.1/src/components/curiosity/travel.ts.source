@@ -1,0 +1,100 @@
+import type { Entry, Point } from "./graph";
+export const paths = [
+  {
+    title: "The Engineer",
+    steps: [
+      "world0",
+      "HWC Engineering",
+      "reservations",
+      "marketplace",
+      "augment",
+    ],
+  },
+  {
+    title: "The Product Thinker",
+    steps: ["world1", "Best Buy", "lead", "augment"],
+  },
+  {
+    title: "The Storyteller",
+    steps: ["world2", "space", "book0", "book1", "eternal"],
+  },
+  {
+    title: "The Governance Thinker",
+    steps: ["world3", "data-ai-governance", "theme0", "augment"],
+  },
+];
+export const bridges: Record<string, Partial<Record<number, string>>> = {
+  augment: {
+    0: "How could search surface useful local resources?",
+    1: "Start with what a resident needs to find.",
+    3: "Who should verify a listing before people rely on it?",
+  },
+  "data-ai-governance": {
+    0: "Trace where data flows through AI systems.",
+    1: "Assess suppliers and define measures of progress.",
+    3: "Connect regulatory obligations to institutional oversight.",
+  },
+  "HWC Engineering": {
+    0: "Script device setup with PowerShell and VBA.",
+    1: "Standardize the provisioning process across the team.",
+  },
+  portfolio: {
+    0: "Build the interface and interactive graphics.",
+    2: "Give the case studies a consistent voice.",
+  },
+  writing: {
+    0: "Document the behavior of automation scripts.",
+    2: "Translate technical steps into clear instructions.",
+  },
+  lead: {
+    0: "Coordinate testing and debugging.",
+    1: "Define milestones and delegate work.",
+  },
+  reservations: {
+    0: "Synchronize requests for the same table.",
+    1: "Turn booking rules into requirements.",
+  },
+  marketplace: {
+    0: "Keep distributed auction state synchronized.",
+    1: "Define how competing bids should work.",
+  },
+  theme0: {
+    0: "Identify risks within AI systems.",
+    3: "Consider how institutions respond to those risks.",
+  },
+  theme1: {
+    1: "Evaluate vendor relationships.",
+    3: "Examine who is responsible for oversight.",
+  },
+};
+export function short(e: Entry) {
+  if (e.id.startsWith("courses")) return "Coursework";
+  return (
+    e.label ||
+    (
+      {
+        world1: "Business Analytics",
+        "the-cost-of-dreaming": "The Cost of Dreaming",
+        "princess-goddess-heir": "Short fiction",
+      } as Record<string, string>
+    )[e.id] ||
+    e.title
+  );
+}
+// Two shallow arcs leave the centre free for the moving surface and its caption.
+export function slot(i: number, n: number): Point {
+  const right = i % 2,
+    rows = right ? Math.floor(n / 2) : Math.ceil(n / 2),
+    t = (Math.floor(i / 2) + 0.5) / rows;
+  const x = 141 + 108 * Math.pow(2 * t - 1, 2);
+  return [right ? 1200 - x : x, t * 550];
+}
+export function portal(i: number, n: number): Point {
+  if (n === 4) return [i % 2 ? 475 : 125, i < 2 ? 82 : 375];
+  return [
+    [300, 64],
+    [119, 345],
+    [480, 345],
+    [300, 459],
+  ][n === 1 ? 0 : n === 2 ? i + 1 : i] as Point;
+}

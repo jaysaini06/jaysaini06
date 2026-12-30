@@ -1,0 +1,236 @@
+"use client";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { ink, locations, Surface, Threads } from "./Geometry";
+import { timing } from "./motion";
+import type { Entry, Point } from "./graph";
+import { portal, short, slot } from "./travel";
+import Motif from "./Motif";
+const position = ([x, y]: Point, color: string, i: number) =>
+  ({
+    left: x / 12 + "%",
+    "--mx": x / 6 + "%",
+    "--my": y / 5 + "%",
+    top: y / 5.5 + "%",
+    "--paint": color,
+    "--lag": i * timing.step + "s",
+  }) as CSSProperties;
+export function Sky({
+  graph,
+  chosen,
+  select,
+  stopped,
+  children,
+}: {
+  graph: Entry[];
+  chosen?: Entry;
+  select?: (e: Entry) => void;
+  stopped: boolean;
+  children?: ReactNode;
+}) {
+  const [jay, ...rest] = graph,
+    worlds = rest.slice(0, 4),
+    entries = rest.slice(4);
+  const [hover, light] = useState<Entry>();
+  const world = chosen ? worlds.indexOf(chosen) : -1,
+    detail = !!chosen && world < 0;
+  const nodes = entries.filter((e) => e.worlds.includes(world));
+  const focus = chosen ? undefined : hover;
+  const points: Point[] =
+    world >= 0
+      ? nodes.map((_, i) => slot(i, nodes.length))
+      : chosen
+        ? chosen.worlds.map((_, i) => portal(i, chosen.worlds.length))
+        : [];
+  const center: Point = detail ? [300, 250] : [600, 201];
+  const pointer = (e: Entry) => ({
+    onPointerMove: () => {
+      if (!chosen && hover !== e) light(e);
+    },
+    onPointerLeave: () => light(undefined),
+  });
+  return (
+    <div
+      className="cv-map"
+      data-view={detail ? "detail" : chosen ? "inside" : "overview"}
+      role={select ? "group" : "img"}
+      aria-label={
+        select
+          ? "Explore universes and shared work"
+          : "Jay Saini connected to computing, business, writing and politics"
+      }
+      onPointerMove={(e) => {
+        if (stopped || e.pointerType !== "mouse") return;
+        const el = e.currentTarget,
+          b = el.getBoundingClientRect();
+        el.style.setProperty(
+          "--dx",
+          ((e.clientX - b.left) / b.width - 0.5) * 15 + "px",
+        );
+        el.style.setProperty(
+          "--dy",
+          ((e.clientY - b.top) / b.height - 0.5) * 13 + "px",
+        );
+      }}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.setProperty("--dx", "0px");
+        e.currentTarget.style.setProperty("--dy", "0px");
+        light(undefined);
+      }}
+    >
+      <div className="cv-sky">
+        <div className="cv-original">
+          <Threads
+            entries={entries}
+            focus={focus}
+            world={focus ? worlds.indexOf(focus) : -1}
+          />
+          <svg
+            aria-hidden="true"
+            className="cv-mini"
+            viewBox="0 0 340 410"
+            fill="none"
+          >
+            {worlds.map((w, i) => (
+              <path
+                key={w.id}
+                d={`M170 204 Q${i % 2 ? 294 : 46} 206 ${i % 2 ? 267 : 73} ${i < 2 ? 65 : 321}`}
+                stroke={ink[i]}
+                opacity={!focus || focus.worlds.includes(i) ? 1 : 0.22}
+              />
+            ))}
+          </svg>
+        </div>
+        {chosen && (
+          <svg
+            key={"links-" + chosen.id}
+            className="cv-links"
+            viewBox={detail ? "0 0 600 500" : "0 0 1200 550"}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            fill="none"
+          >
+            {points.map(([x, y], i) => {
+              const d = `M${center.join(" ")} Q${(center[0] + x) / 2 + (i % 2 ? 38 : -38)} ${(center[1] + y) / 2 - 52} ${x} ${y}`;
+              return (
+                <g key={i} stroke={ink[detail ? chosen.worlds[i] : world]}>
+                  <path className="cv-ray" pathLength="1" d={d} opacity=".6" />
+                  <path
+                    d={d}
+                    className="cv-pulse"
+                    strokeWidth="2"
+                    strokeDasharray="7 389"
+                  />
+                </g>
+              );
+            })}
+          </svg>
+        )}
+        {[...worlds, jay].map((e, i) => {
+          const j = chosen?.worlds.indexOf(i) ?? -1;
+          const on = chosen === e,
+            hidden = !!chosen && !on && (!detail || j < 0);
+          const point = on
+            ? center
+            : detail && j >= 0
+              ? points[j]
+              : locations[i];
+          return (
+            <button
+              key={e.id}
+              className={"cv-world cv-w" + i}
+              style={position(point, ink[i], i === 4 ? 0 : i + 1)}
+              onClick={() => {
+                light(undefined);
+                select?.(e);
+              }}
+              {...pointer(e)}
+              disabled={!select || hidden || on}
+              aria-hidden={hidden || !select}
+              aria-pressed={on}
+              data-away={hidden}
+              data-lit={focus && (i === 4 || focus.worlds.includes(i))}
+              aria-label={
+                i === 4 ? "JS. " + e.title : "0" + (i + 1) + " " + e.title
+              }
+            >
+              <span className="cv-motion">
+                <span className="cv-scale">
+                  <Surface k={i} />
+                </span>
+              </span>
+              {i === 4 ? (
+                <span className="logo">
+                  JS<span>.</span>
+                </span>
+              ) : (
+                <span className="cv-label">
+                  <b>0{i + 1} </b>
+                  {short(e)}
+                </span>
+              )}
+            </button>
+          );
+        })}
+        {entries.map(
+          (e, i) =>
+            e.point && (
+              <button
+                key={e.id}
+                className="cv-pin"
+                style={position(e.point, ink[e.worlds[0]], 7 + i * 0.19)}
+                disabled={!!chosen || !select}
+                aria-hidden={!!chosen || !select}
+                onClick={() => {
+                  light(undefined);
+                  select?.(e);
+                }}
+                {...pointer(e)}
+                data-lit={
+                  focus &&
+                  (focus === e ||
+                    focus === jay ||
+                    e.worlds.includes(worlds.indexOf(focus)))
+                }
+              >
+                <i data-shared={e.worlds.length > 1} />
+                <span>{e.label}</span>
+              </button>
+            ),
+        )}
+        {world >= 0 && chosen && (
+          <div className="cv-caption" key={"caption-" + chosen.id}>
+            <div className="cv-mono">{chosen.category}</div>
+            <h2>{chosen.title}</h2>
+            <p>{chosen.body}</p>
+            <a href={chosen.href}>Explore education ↗</a>
+          </div>
+        )}
+        <div className="cv-constellation">
+          {entries.map((e) => {
+            const j = nodes.indexOf(e),
+              picked = chosen === e;
+            if (j < 0 && !picked) return null;
+            return (
+              <button
+                key={e.id}
+                className="cv-object"
+                data-picked={picked}
+                disabled={picked}
+                style={position(
+                  picked ? center : points[j],
+                  ink[e.worlds[0]],
+                  picked ? 0 : 2 + j * 0.27,
+                )}
+                onClick={() => select?.(e)}
+              >
+                <Motif id={e.id} />
+                <span>{short(e)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}

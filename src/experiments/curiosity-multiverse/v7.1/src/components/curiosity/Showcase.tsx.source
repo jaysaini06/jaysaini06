@@ -1,0 +1,31 @@
+"use client";
+import { useRef, type CSSProperties } from "react";
+import type { Entry } from "./graph";
+import { Sky } from "./Map";
+import { timing, useAtmosphere } from "./motion";
+import "./curiosity.css";
+export const animationStyle = {
+  "--duration": timing.enter + "s",
+  "--drift": timing.drift + "s",
+  "--orbit": timing.orbit + "s",
+} as CSSProperties;
+export default function Showcase({
+  graph,
+  paused = false,
+}: {
+  graph: Entry[];
+  paused?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const motion = useAtmosphere(ref);
+  return (
+    <div
+      className="cv cv-showcase"
+      ref={ref}
+      data-stop={paused || motion.stopped}
+      style={animationStyle}
+    >
+      <Sky graph={graph} stopped={paused || motion.stopped} />
+    </div>
+  );
+}

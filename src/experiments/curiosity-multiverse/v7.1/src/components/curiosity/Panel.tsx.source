@@ -1,0 +1,44 @@
+import type { Entry } from "./graph";
+import { Downloads } from "../Emphasis";
+import { bridges } from "./travel";
+import { ink } from "./Geometry";
+export function Panel({
+  item,
+  worlds,
+  select,
+}: {
+  item: Entry;
+  worlds: Entry[];
+  select: (e: Entry) => void;
+}) {
+  const label = (
+    {
+      about: "profile",
+      experience: "experience",
+      education: "education",
+      projects: "case study",
+      writing: "writing",
+      beyond: "Beyond",
+    } as Record<string, string>
+  )[item.href.split("/")[1].split("#")[0]];
+  return (
+    <article className="cv-story">
+      <div className="cv-mono">{item.category}</div>
+      <h2>{item.title}</h2>
+      <p>{item.body}</p>
+      {item.id === "data-ai-governance" && (
+        <p className="cv-note">Citation details remain under review.</p>
+      )}
+      {!bridges[item.id] && <p>{item.why}</p>}
+      <a href={item.href}>Explore {label} ↗</a>
+      {item.id === "jay" && <Downloads compact />}
+      <h3>Travel to</h3>
+      {item.worlds.map((i) => (
+        <button className="cv-bridge" key={i} onClick={() => select(worlds[i])}>
+          <strong style={{ color: ink[i] }}>{worlds[i].title} ↗</strong>
+          {bridges[item.id]?.[i] && <span>{bridges[item.id][i]}</span>}
+        </button>
+      ))}
+    </article>
+  );
+}

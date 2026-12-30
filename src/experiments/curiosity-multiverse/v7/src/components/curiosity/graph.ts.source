@@ -1,0 +1,300 @@
+import "server-only";
+import { programs, areas, graduation } from "@/content/academic";
+import { courses } from "@/content/coursework";
+import { profile, roles, projects, skills } from "@/content/profile";
+import { books, novels, podcasts } from "@/content/creative";
+import { library } from "@/content/publications";
+
+export type Point = [number, number];
+export type Entry = {
+  id: string;
+  title: string;
+  category: string;
+  body: string;
+  why: string;
+  href: string;
+  worlds: number[];
+  label?: string;
+  point?: Point;
+};
+const all = [0, 1, 2, 3];
+export const identity: Entry = {
+  id: "jay",
+  title: profile.name,
+  category: profile.school,
+  body: profile.story[0],
+  why: "Building software makes me ask what works. Business helps me decide what’s useful, writing helps me explain it, and governance makes me ask who is responsible.",
+  href: "/about",
+  worlds: all,
+};
+export const worlds: Entry[] = programs.map((p, i) => ({
+  id: "world" + i,
+  title: p.name,
+  category: p.degree + " in progress · Expected " + graduation,
+  body: p.focus,
+  why: p.skills.join(" · "),
+  href: "/education#program-" + i,
+  worlds: [i],
+}));
+const entries: Entry[] = [];
+function add(
+  id: string,
+  title: string,
+  category: string,
+  body: string,
+  why: string,
+  href: string,
+  worlds: number[],
+  label?: string,
+  point?: Point,
+) {
+  entries.push({ id, title, category, body, why, href, worlds, label, point });
+}
+function project(
+  id: string,
+  links: number[],
+  why: string,
+  label: string,
+  point: Point,
+) {
+  const p = projects.find((p) => p.slug === id)!;
+  add(
+    id,
+    p.title,
+    p.role + " · " + p.status,
+    p.summary,
+    why,
+    "/projects/" + id,
+    links,
+    label,
+    point,
+  );
+}
+project(
+  "augment",
+  [0, 1, 3],
+  "A resource directory needs search software, a product shaped around residents’ needs and a way to decide who can verify a listing. These are design questions for Augment.",
+  "Augment",
+  [462, 108],
+);
+project(
+  "reservations",
+  [0, 1],
+  "Leading the team meant turning a customer problem, two people booking the same table, into a concurrency requirement.",
+  "Reservations",
+  [99, 68],
+);
+project(
+  "marketplace",
+  [0, 1],
+  "Auction rules define what a bidder sees when simultaneous bids reach different parts of a distributed system.",
+  "Marketplace",
+  [89, 162],
+);
+project(
+  "portfolio",
+  [0, 2],
+  "The interface, the writing and the visual identity all tell the same story about my work.",
+  "This portfolio",
+  [198, 282],
+);
+function job(company: string, links: number[], why: string, point: Point) {
+  const r = roles.find((r) => r.company === company)!;
+  add(
+    company,
+    company,
+    r.title,
+    r.details[0],
+    why,
+    "/experience",
+    links,
+    company,
+    point,
+  );
+}
+job(
+  "HWC Engineering",
+  [0, 1],
+  "The scripts mattered because they gave the team a consistent process for preparing each device.",
+  [600, 42],
+);
+job(
+  "Automacy AI",
+  [1],
+  "Data operations connect the quality of individual records to the decisions people can make with them.",
+  [1103, 67],
+);
+job(
+  "Best Buy",
+  [1],
+  "Understanding a customer’s workload came before choosing a device.",
+  [1111, 161],
+);
+const team = projects.find((p) => p.slug === "reservations")!;
+add(
+  "lead",
+  "Product leadership",
+  "Team project",
+  team.product["Leading the team"],
+  "The milestones linked product scope to engineering work.",
+  "/projects/reservations",
+  [1, 0],
+);
+for (const [name, key, i] of [
+  ["Software engineering", "Software & systems", 0],
+  ["Product management", "Product & business", 1],
+  ["Business analytics", "Analytics & productivity", 1],
+] as const)
+  add(
+    key,
+    name,
+    "Skills",
+    skills[key].join(" · "),
+    programs[i].focus,
+    "/about#skills",
+    [i],
+  );
+const novel = novels[0];
+add(
+  "eternal",
+  novel.title,
+  novel.status + " · Target " + novel.target,
+  novel.description,
+  "Fantasy gives me a way to explore power through the choices characters make.",
+  "/beyond",
+  [2],
+  "Eternal Stones",
+  [95, 371],
+);
+books.forEach((b, i) =>
+  add(
+    "book" + i,
+    b.title,
+    b.status + " · " + b.type,
+    "A published novel in my Darklight Saga.",
+    "Explore the series alongside my current fiction projects.",
+    "/beyond",
+    [2],
+    i ? "Originators" : "Realmstones",
+    i ? [140, 518] : [85, 453],
+  ),
+);
+const show = podcasts[0];
+add(
+  "space",
+  show.title,
+  "Science communication",
+  show.description,
+  "Writing for the ear meant finding a story inside a scientific discovery.",
+  "/beyond",
+  [2],
+  "Over Totality",
+  [446, 443],
+);
+function publication(
+  id: string,
+  links: number[],
+  why: string,
+  label?: string,
+  point?: Point,
+) {
+  const p = library.find((p) => p.slug === id)!;
+  add(
+    id,
+    p.title,
+    p.status + " · " + p.type,
+    p.abstract,
+    why,
+    "/writing/" + id,
+    links,
+    label,
+    point,
+  );
+}
+publication(
+  "data-ai-governance",
+  [3, 0, 1],
+  "Technical risks become management decisions when an organization has to assign responsibility for privacy, oversight and compliance.",
+  "Apple AI governance",
+  [764, 396],
+);
+publication(
+  "climate-justice",
+  [3],
+  "Climate policy raises questions about who holds power and who bears the costs.",
+  "Climate justice",
+  [1102, 375],
+);
+publication(
+  "princess-goddess-heir",
+  [2],
+  "A selection from my creative writing.",
+);
+publication(
+  "the-cost-of-dreaming",
+  [2],
+  "Literary analysis brings close reading into my writing practice.",
+);
+add(
+  "writing",
+  "Technical writing",
+  "Communication",
+  roles[0].operations![1],
+  "Documenting automation helps another person understand and repeat a technical process.",
+  "/experience",
+  [0, 2],
+  "Technical writing",
+  [381, 281],
+);
+for (const [i, title, body, id] of [
+  [
+    0,
+    "Technology governance",
+    "How should institutions evaluate the risks of AI systems?",
+    "data-ai-governance",
+  ],
+  [
+    1,
+    "Organizational accountability",
+    "Who takes responsibility for oversight when a company depends on outside vendors?",
+    "data-ai-governance",
+  ],
+  [
+    2,
+    "Public policy",
+    "Who benefits from environmental policy and who pays for it?",
+    "climate-justice",
+  ],
+] as const)
+  add(
+    "theme" + i,
+    title,
+    "Research question",
+    body,
+    library.find((p) => p.slug === id)!.title,
+    "/writing/" + id,
+    i === 2 ? [3] : [3, i === 0 ? 0 : 1],
+    ["AI oversight", "Accountability", "Public policy"][i],
+    (
+      [
+        [773, 110],
+        [1011, 281],
+        [1110, 460],
+      ] as Point[]
+    )[i],
+  );
+worlds.forEach((w, i) =>
+  add(
+    "courses" + i,
+    w.title + " coursework",
+    "Completed coursework",
+    courses
+      .filter((c) => c.area === areas[i])
+      .map((c) => [c.code, c.title].filter(Boolean).join(" · "))
+      .join("\n"),
+    w.body,
+    "/education#courses",
+    [i],
+  ),
+);
+export const graph = [identity, ...worlds, ...entries];

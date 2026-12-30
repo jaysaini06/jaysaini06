@@ -1,0 +1,286 @@
+import { chromium, firefox, webkit } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+import assert from "node:assert/strict";
+import { mkdirSync, renameSync } from "node:fs";
+const baseURL = "http://127.0.0.1:3225",
+  route = "/lab/curiosity",
+  dir = ".qa/v71/";
+mkdirSync(dir, { recursive: true });
+for (const engine of [chromium, webkit, firefox]) {
+  const home = process.cwd() + "/.qa/browser-home";
+  for (const folder of ["Application Support", "Caches"])
+    mkdirSync(home + "/Library/" + folder + "/Firefox/Profiles", {
+      recursive: true,
+    });
+  const browser = await engine.launch(
+    engine === firefox
+      ? { env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home } }
+      : {},
+  );
+  try {
+    const ctx = await browser.newContext({ baseURL, reducedMotion: "reduce" });
+    const p = await ctx.newPage();
+    p.setDefaultTimeout(4500);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
+    const shot = async (name) => p.screenshot({ path: dir + name + ".png" });
+    const scan = async () => {
+      const { violations } = await new AxeBuilder({ page: p }).analyze();
+      for (const v of violations)
+        console.error(v.id, v.nodes[0].target, v.nodes[0].failureSummary);
+      if (violations.length) process.exitCode = 1;
+    };
+    await p.addInitScript(() => {
+      window.shift = 0;
+      if (PerformanceObserver.supportedEntryTypes.includes("layout-shift"))
+        new PerformanceObserver((l) => {
+          for (const e of l.getEntries())
+            if (!e.hadRecentInput) window.shift += e.value;
+        }).observe({ type: "layout-shift", buffered: true });
+    });
+    const map = p.locator(".cv-map"),
+      info = p.locator(".cv-story"),
+      worlds = p.locator(".cv-world"),
+      search = p.locator("#cv-find");
+    for (const width of engine === chromium
+      ? [1440, 1280, 1024, 820, 768, 390, 375, 320]
+      : [1280, 390]) {
+      await p.setViewportSize({ width, height: width > 800 ? 1024 : 860 });
+      await p.goto(route);
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(330);
+      assert.match(
+        await p.locator("meta[name=robots]").first().getAttribute("content"),
+        /noindex/,
+      );
+      assert.equal(
+        await p
+          .locator('nav a[href*="curiosity"],.cv audio,.cv iframe')
+          .count(),
+        0,
+      );
+      assert.doesNotMatch(
+        await p.content(),
+        /source-materials|CITATION-REVIEW|\b67%|podcasts.apple|spotify\.com|Computer Architecture/,
+      );
+      assert.equal(
+        await map.evaluate((el) => el.getAnimations({ subtree: true }).length),
+        0,
+      );
+      assert(
+        await p.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            window.shift < 0.05,
+        ),
+      );
+      assert(
+        await p.locator(".cv-label,.cv-pin span").evaluateAll((nodes) =>
+          nodes.every((n) => {
+            const b = n.getBoundingClientRect();
+            return b.left >= 0 && b.right <= innerWidth;
+          }),
+        ),
+      );
+      const capture = engine === chromium && [1440, 390].includes(width);
+      const reset = async () =>
+        p.getByRole("button", { name: "Reset view" }).press("Enter");
+      const check = async () => {
+        assert.equal(await map.locator(".cv-links").count(), 1);
+        assert(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert(
+          await p
+            .locator(".cv-object,.cv-map button:not(:disabled) .cv-label")
+            .evaluateAll((els) =>
+              els.every((e) => {
+                const b = e.getBoundingClientRect();
+                return b.left >= 0 && b.right <= innerWidth;
+              }),
+            ),
+          width + " bounds",
+        );
+      };
+      if (capture) {
+        await scan();
+        await shot("immersive-" + width);
+      }
+      await p.getByRole("button", { name: "Showcase" }).click();
+      assert.equal(
+        await p.locator(".cv-directory,.cv-showcase button:enabled").count(),
+        0,
+      );
+      if (capture) {
+        await shot("showcase-" + width);
+        await scan();
+      }
+      await p.getByRole("button", { name: "Immersive" }).click();
+      await worlds.last().press("Enter");
+      assert.match(await info.innerText(), /May 2028/i);
+      await info.locator("summary").press("Enter");
+      assert.equal(await info.locator("a[download]").count(), 2);
+      if (capture) {
+        await shot("identity-" + width);
+        await scan();
+      }
+      await p.keyboard.press("Escape");
+      for (let i = 0; i < 4; i++) {
+        await worlds.nth(i).press("Enter");
+        await p.locator(".cv-caption").waitFor();
+        await check();
+        assert.match(await p.locator(".cv-caption").innerText(), /May 2028/i);
+        const count = await p.locator(".cv-object").count();
+        assert(count >= 6 && count < 15);
+        if (capture) {
+          await shot("world-" + i + "-" + width);
+          if (i === 1) await scan();
+        }
+        if (width === 1440)
+          for (let n = 0; n < count; n++) {
+            await p.locator(".cv-object").nth(n).click();
+            await check();
+            await info.waitFor();
+            assert((await info.locator("p").first().innerText()).length > 10);
+            await p.keyboard.press("Escape");
+          }
+        await reset();
+      }
+      await worlds.first().click();
+      await p.locator(".cv-object").filter({ hasText: "Augment" }).click();
+      await check();
+      assert.equal(await p.locator(".cv-bridge").count(), 3);
+      if (capture) {
+        await shot("augment-" + width);
+        await scan();
+      }
+      await p.locator(".cv-bridge").last().click();
+      assert.equal(
+        await p.locator(".cv-caption h2").innerText(),
+        "Political Science",
+      );
+      await p.getByRole("button", { name: "Back", exact: true }).click();
+      assert.equal(await info.locator("h2").innerText(), "Augment");
+      await reset();
+      await p.getByRole("button", { name: "Find a thread" }).click();
+      assert(await search.evaluate((e) => e === document.activeElement));
+      await search.fill("Eternal Stones");
+      await p.locator(".cv-list button").first().click();
+      assert.match(await info.innerText(), /late 2027/i);
+      await reset();
+      if (capture) {
+        const links = new Set();
+        for (let i = 0; i < 27; i++) {
+          await p.locator(".cv-directory>summary").press("Enter");
+          await p.locator(".cv-list button").nth(i).click();
+          await check();
+          links.add(await info.locator("a").first().getAttribute("href"));
+        }
+        for (const href of links) {
+          const res = await ctx.request.get(href);
+          assert.equal(res.status(), 200, href);
+          if (href.includes("#"))
+            assert(
+              (await res.text()).includes('id="' + href.split("#")[1] + '"'),
+            );
+        }
+        await reset();
+        for (let j = 0; j < 4; j++) {
+          await p.locator(".cv-bar button").nth(j).click();
+          const next = p.locator(".cv-guide button").nth(1);
+          await next.click();
+          await p.locator(".cv-guide button").first().click();
+          assert(await p.locator(".cv-caption").isVisible());
+          for (let k = 1; k < [5, 4, 5, 4][j]; k++) await next.click();
+          assert.equal(
+            await info.locator("h2").innerText(),
+            j === 2 ? "Eternal Stones" : "Augment",
+          );
+          await p.getByRole("button", { name: "Exit journey" }).click();
+        }
+      }
+      console.log(engine.name(), width);
+    }
+    assert.doesNotMatch(
+      await (await ctx.request.get("/sitemap.xml")).text(),
+      /curiosity/,
+    );
+    await p.goto("/");
+    assert.equal(await p.locator('a[href*="/lab/"]').count(), 0);
+    if (engine === chromium) {
+      await p.setViewportSize({ width: 1440, height: 1000 });
+      await p.emulateMedia({ reducedMotion: "no-preference" });
+      await p.goto(route);
+      await p.waitForTimeout(2000);
+      await p.getByRole("button", { name: "Pause motion" }).click();
+      await p.waitForTimeout(1000);
+      const asleep = () =>
+        map.evaluate((el) =>
+          el
+            .getAnimations({ subtree: true })
+            .every((a) => a.playState === "paused"),
+        );
+      assert(await asleep());
+      await p.getByRole("button", { name: "Resume motion" }).click();
+      const sample = () =>
+        map.evaluate((el) => [
+          el.querySelectorAll("*").length,
+          el.getAnimations({ subtree: true }).length,
+        ]);
+      await p.waitForTimeout(1100);
+      const start = await sample();
+      for (let j = 0; j < 3; j++) {
+        await p.evaluate(async () => {
+          for (let i = 0; i < 8; i++) {
+            document.querySelectorAll(".cv-world")[i % 4].click();
+            await new Promise((r) => setTimeout(r, 35));
+            document.querySelector(".cv-object").click();
+            await new Promise((r) => setTimeout(r, 35));
+            document.querySelector(".cv-crumbs button:nth-child(2)").click();
+          }
+        });
+        await p.waitForTimeout(1150);
+        assert.deepEqual(await sample(), start);
+      }
+      console.log("stable nodes and animations", start);
+      await p.locator(".cv-directory>summary").click();
+      await p.evaluate(() =>
+        scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+      );
+      await p.waitForTimeout(1300);
+      assert(await asleep());
+      const record = await browser.newPage({
+        baseURL,
+        viewport: { width: 1280, height: 960 },
+        recordVideo: { dir, size: { width: 1280, height: 960 } },
+      });
+      await record.goto(route);
+      await record.waitForTimeout(2100);
+      for (const [i, sel] of [
+        ".cv-w0",
+        ".cv-object:has-text('Augment')",
+        ".cv-bridge:last-child",
+        ".cv-object:has-text('Apple AI')",
+        ".cv-bridge:last-child",
+        ".cv-crumbs button:nth-child(2)",
+      ].entries()) {
+        await record.locator(sel).click();
+        await record.mouse.move(2, 2);
+        await record.waitForTimeout(400);
+        await record.screenshot({ path: dir + "motion-" + i + ".png" });
+        await record.waitForTimeout(1050);
+        await record.screenshot({ path: dir + "journey-" + i + ".png" });
+      }
+      await record.close();
+      renameSync(await record.video().path(), dir + "tour.webm");
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}

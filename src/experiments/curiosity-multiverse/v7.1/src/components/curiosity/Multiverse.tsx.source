@@ -1,0 +1,319 @@
+"use client";
+import { useState, useRef, useEffect, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
+import {
+  Pause,
+  Play,
+  RotateCcw,
+  Search,
+  ArrowUpRight,
+  ArrowLeft,
+} from "lucide-react";
+import { Sky } from "./Map";
+import { ink } from "./Geometry";
+import { Panel } from "./Panel";
+import { useAtmosphere } from "./motion";
+import type { Entry } from "./graph";
+import { short, paths } from "./travel";
+import Showcase, { animationStyle } from "./Showcase";
+
+type Stop = { item?: Entry; journey?: number; step: number };
+const start: Stop = { step: 0 };
+export default function Multiverse({ graph }: { graph: Entry[] }) {
+  const worlds = graph.slice(1, 5),
+    entries = graph.slice(5);
+  const [trail, move] = useState<Stop[]>([start]),
+    [query, search] = useState(""),
+    [showcase, compare] = useState(false);
+  const { item: chosen, journey, step } = trail[trail.length - 1],
+    path = journey === undefined ? undefined : paths[journey];
+  const stage = useRef<HTMLDivElement>(null),
+    index = useRef<HTMLDetailsElement>(null),
+    orientation = useRef<HTMLDivElement>(null);
+  const { paused, quiet, stopped, toggle } = useAtmosphere(stage);
+  const parent = trail
+    .slice(0, -1)
+    .reverse()
+    .find(
+      (s) =>
+        s.item &&
+        worlds.includes(s.item) &&
+        chosen?.worlds.includes(worlds.indexOf(s.item)),
+    )?.item;
+  const accent =
+    chosen && chosen !== graph[0]
+      ? ink[parent ? worlds.indexOf(parent) : chosen.worlds[0]]
+      : ink[4];
+  const list = entries.filter((e) =>
+    [
+      e.title,
+      e.label,
+      e.category,
+      e.body,
+      e.why,
+      ...e.worlds.map((i) => worlds[i].title),
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.toLowerCase().trim()),
+  );
+  function navigate(next: Stop[]) {
+    flushSync(() => {
+      move(next);
+      search("");
+      if (index.current) index.current.open = false;
+    });
+    const el =
+      next.length === 1
+        ? (orientation.current?.previousElementSibling as HTMLElement)
+        : orientation.current;
+    el?.focus({ preventScroll: true });
+    if (
+      el &&
+      (el.getBoundingClientRect().top < 0 ||
+        el.getBoundingClientRect().top > 95)
+    )
+      el.scrollIntoView({
+        block: "start",
+        behavior: quiet ? "instant" : "smooth",
+      });
+  }
+  function reset() {
+    navigate([start]);
+  }
+  function back() {
+    navigate(trail.length > 1 ? trail.slice(0, -1) : [start]);
+  }
+  function select(item: Entry) {
+    navigate([...trail.slice(-60), { item, step: 0 }]);
+  }
+  function guide(j: number, i: number) {
+    const stops = paths[j].steps.slice(0, i + 1).map((id, step) => ({
+      item: graph.find((e) => e.id === id)!,
+      journey: j,
+      step,
+    }));
+    navigate([start, ...stops]);
+  }
+  function find() {
+    if (index.current) {
+      index.current.open = true;
+      document.getElementById("cv-find")?.focus();
+    }
+  }
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (e.key !== "Escape" || showcase || e.defaultPrevented) return;
+      if (index.current?.open) {
+        index.current.open = false;
+        search("");
+        index.current.querySelector("summary")?.focus();
+      } else if (chosen) back();
+    }
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  });
+  return (
+    <div
+      className="cv cv-lab"
+      style={{ ...animationStyle, "--accent": accent } as CSSProperties}
+      data-stop={stopped}
+    >
+      <div className="cv-shell">
+        <div className="cv-intro" tabIndex={-1}>
+          <div>
+            <div className="cv-mono cv-kicker">
+              <i /> The Curiosity Multiverse
+            </div>
+            <h1>
+              Everything is <em>connected.</em>
+            </h1>
+            <p>Four disciplines. Countless connections. One curious mind.</p>
+          </div>
+          <div className="cv-tools">
+            {!showcase && (
+              <button
+                onClick={() => {
+                  find();
+                }}
+              >
+                <Search />
+                Find a thread
+              </button>
+            )}
+            {!showcase && (
+              <button
+                onClick={reset}
+                aria-label="Reset view"
+                title="Reset view"
+              >
+                <RotateCcw />
+              </button>
+            )}
+            {!quiet && (
+              <button
+                onClick={toggle}
+                aria-label={paused ? "Resume motion" : "Pause motion"}
+                title={paused ? "Resume motion" : "Pause motion"}
+              >
+                {paused ? <Play /> : <Pause />}
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="cv-orientation" ref={orientation} tabIndex={-1}>
+          <div className="cv-crumbs" aria-live="polite">
+            {chosen ? (
+              <>
+                <button onClick={back} aria-label="Back">
+                  <ArrowLeft size={18} />
+                </button>
+                <button onClick={reset}>Multiverse</button>
+                {parent && !worlds.includes(chosen) && (
+                  <>
+                    {" "}
+                    /{" "}
+                    <button onClick={() => select(parent)}>
+                      {short(parent)}
+                    </button>
+                  </>
+                )}
+                <span> / {short(chosen)}</span>
+              </>
+            ) : showcase ? (
+              "Showcase · Ambient artwork"
+            ) : (
+              "Select a universe to explore its connections."
+            )}
+          </div>
+          <div
+            className="cv-modes"
+            role="group"
+            aria-label="Compare presentation modes"
+          >
+            {["Immersive", "Showcase"].map((mode, i) => (
+              <button
+                key={mode}
+                aria-pressed={showcase === !!i}
+                onClick={() => {
+                  compare(!!i);
+                  move([start]);
+                  search("");
+                }}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
+        </div>
+        {path && journey !== undefined && (
+          <div className="cv-guide">
+            <strong>
+              {path.title} · {step + 1} / {path.steps.length}
+            </strong>
+            <button disabled={!step} onClick={() => guide(journey, step - 1)}>
+              Previous
+            </button>
+            {step < path.steps.length - 1 && (
+              <button onClick={() => guide(journey, step + 1)}>Next →</button>
+            )}
+            <button onClick={reset}>Exit journey</button>
+          </div>
+        )}
+        <div ref={stage}>
+          {showcase ? (
+            <Showcase graph={graph} paused={paused} />
+          ) : (
+            <Sky
+              graph={graph}
+              chosen={chosen}
+              select={select}
+              stopped={stopped}
+            >
+              {chosen && !worlds.includes(chosen) && (
+                <Panel
+                  key={chosen.id}
+                  item={chosen}
+                  worlds={worlds}
+                  select={select}
+                />
+              )}
+            </Sky>
+          )}
+        </div>
+        {!showcase && (
+          <>
+            {!path && (
+              <div className="cv-bar">
+                <span className="cv-mono">Guided journeys</span>
+                {paths.map((p, i) => (
+                  <button
+                    key={p.title}
+                    style={{ "--paint": ink[i] } as CSSProperties}
+                    onClick={() => guide(i, 0)}
+                  >
+                    <i />
+                    {p.title}
+                  </button>
+                ))}
+              </div>
+            )}
+            <details className="cv-directory" ref={index}>
+              <summary>
+                Multiverse Index <sup>{entries.length}</sup>
+              </summary>
+              <div className="cv-index">
+                <div className="cv-indexhead">
+                  <h2>
+                    {query ? "Search results" : "All work"}{" "}
+                    <sup>{list.length}</sup>
+                  </h2>
+                  <label>
+                    <Search size={18} />
+                    <input
+                      id="cv-find"
+                      type="search"
+                      aria-label="Search all accomplishments"
+                      placeholder="Search all work"
+                      value={query}
+                      onChange={(e) => search(e.target.value)}
+                    />
+                  </label>
+                </div>
+                <div className="cv-list">
+                  {list.map((e) => (
+                    <button
+                      key={e.id}
+                      aria-pressed={e.id === chosen?.id}
+                      onClick={() => select(e)}
+                    >
+                      <span className="cv-mono">{e.category}</span>
+                      <strong>{e.title}</strong>
+                      <span className="cv-tags">
+                        {e.worlds.map((i) => (
+                          <span key={i} style={{ color: ink[i] }}>
+                            {
+                              ["Computing", "Business", "Writing", "Politics"][
+                                i
+                              ]
+                            }
+                          </span>
+                        ))}
+                      </span>
+                      <ArrowUpRight size={18} />
+                    </button>
+                  ))}
+                </div>
+                {!list.length && (
+                  <p role="status">
+                    No matches. Try a subject, skill or project name.
+                  </p>
+                )}
+              </div>
+            </details>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

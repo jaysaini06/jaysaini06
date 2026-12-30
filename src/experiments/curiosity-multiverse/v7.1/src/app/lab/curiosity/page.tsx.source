@@ -1,0 +1,9 @@
+import { graph } from "@/components/curiosity/graph";
+import Multiverse from "@/components/curiosity/Multiverse";
+export const metadata = {
+  title: "The Curiosity Multiverse",
+  robots: { index: false, follow: false },
+};
+export default function Lab() {
+  return <Multiverse graph={graph} />;
+}
