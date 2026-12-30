@@ -9,4 +9,6 @@ next-env.d.ts
 /source-materials/
 /jay-saini-portfolio/
 
-/approved-resumes/
+/approved-resumes/*
+!/approved-resumes/jay-saini-swe-resume.pdf
+!/approved-resumes/jay-saini-pm-resume.pdf

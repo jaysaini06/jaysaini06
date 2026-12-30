@@ -1,7 +1,6 @@
 import { chromium, firefox, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import { createElement as h } from "react";
@@ -25,11 +24,10 @@ function compile(path, mocks) {
   );
   return exports;
 }
-const bytes = readFileSync("public/publications/time.pdf"),
-  digest = createHash("sha256").update(bytes).digest("hex");
+// Return the approved SWE copy for both roles to test rejection of a swapped PDF.
+const bytes = readFileSync("approved-resumes/jay-saini-swe-resume.pdf");
 const docs = compile("src/content/documents.ts", {
   "server-only": {},
-  env: { SWE_RESUME_SHA256: digest, PM_RESUME_SHA256: "0".repeat(64) },
   "node:fs": { readFileSync: () => bytes },
 });
 assert.equal(docs.resumes.length, 1);

@@ -25,7 +25,9 @@ The bookshelf uses the retailer URLs on each record. Podcast distribution is his
 
 ## Résumé approval
 
-Both current copies are approved locally. The ignored approved-resumes directory and .env.local must be provisioned separately on a new machine. Without them, the site runs with résumé links disabled. Never place résumés in public. Keep originals and candidates under ignored source-materials. Inspect text, rendered pages, annotations, links and metadata after each export. Obtain Jay’s approval of each exact copy. Stage only approved PDFs under approved-resumes/ at the project root as jay-saini-swe-resume.pdf or jay-saini-pm-resume.pdf. Run shasum -a 256 on each approved file and set SWE_RESUME_SHA256 or PM_RESUME_SHA256 to its lowercase digest at build and runtime. Include only those approved files in the hosting build. Rebuild and test /resumes/swe and /resumes/pm inline and with ?download. Replacements need fresh approval and a new digest. To withdraw a file remove its variable and file, rebuild and purge previous deployments. Preferences reset on reload.
+Git builds include the two approved PDFs in approved-resumes/ and their SHA-256 digests in src/content/documents.ts. No résumé environment variables are required. Keep originals and candidates in ignored source-materials/ and never copy them into public. Files committed to Git can remain in repository history.
+
+Before replacement, check rendered pages, text, annotations and metadata and obtain Jay’s approval of the exact file. Replace only the matching jay-saini-swe-resume.pdf or jay-saini-pm-resume.pdf, run shasum -a 256 on it and update that role’s digest in the same commit. Rebuild and test /resumes/swe and /resumes/pm inline and with ?download. To withdraw a copy, remove the file and its role entry, rebuild and retire old deployments.
 
 ## Verification
 
@@ -45,3 +47,13 @@ The smoke test assumes eight writing entries, eight publication PDFs, 42 public 
 Use a Next.js Node host supporting route handlers, file tracing and custom headers. Set this directory as the project root, install with npm ci, build with npm run build and serve with npm start or the Vercel Next.js preset. Exclude .qa, source-materials, local environment files and unrelated repositories from build uploads.
 
 Start with ENABLE_INDEXING unset on all previews. Confirm noindex headers, robots exclusion, empty sitemap, private path denials, reader downloads and approved files. Only after domain and launch approval, set SITE_URL to the bare HTTPS origin and ENABLE_INDEXING=true in production, rebuild and verify canonical URLs, absolute social images, robots.txt and all sitemap entries. Vercel previews remain excluded. Never set PORTFOLIO_ORIGIN manually. Regenerate preview cards with PLAYWRIGHT_BROWSERS_PATH=.qa node scripts/social.mjs when titles or branding change.
+
+## The Curiosity Universe • V7.2
+
+The homepage concludes with a presentation-only Universe between Beyond and the contact footer. Visit http://127.0.0.1:3225/#universe or scroll from the Beyond preview. There is no separate Universe page. Review this version locally before publishing.
+
+The active implementation lives in src/components/universe. Universe.tsx manages the artwork entrance and visibility within the independent dark section. Artwork.tsx loads near the viewport and renders the original five wireframes, connecting lines and small satellites. The bodies array defines the positions and discipline indices. Motif.tsx contains adapted V7.1 artwork. Hover, focus or tap to trace connections. Escape clears the highlight. Adjust palette, spacing and motion in universe.css. Use the four existing program names in src/content/academic.ts.
+
+Run PLAYWRIGHT_BROWSERS_PATH=.qa node scripts/universe.mjs with the production server running on port 3225. Captures go to .qa/threads. The test includes the retired route, bundle checks, both scroll directions, keyboard pause, reduced motion and browser restoration.
+
+The V7 and V7.1 implementations are preserved in [the recovery archive](src/experiments/curiosity-multiverse/README.md). Keep the archive outside public assets and out of imports. It is visible to people with repository access. Confirm repository visibility before sharing the repository. Restoring the interactive lab requires a separate development checkout.

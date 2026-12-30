@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @source not "../../source-materials";
 @source not "../../.qa";
+@source not "../experiments";
 @font-face {
   font-family: "Display Symbols";
   src: url("@fontsource-variable/space-grotesk/files/space-grotesk-extra-wght-normal.woff2")

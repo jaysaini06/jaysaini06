@@ -55,3 +55,11 @@ Keep the three-line headline and trefoil together. The introduction names discip
 Use the shared All, Software Engineering and Product Management buttons with aria-pressed. Preserve all disciplines and both case-study sections. Place role-specific links beneath the selector and lead with the matching approved PDF. Compact résumé menus use native details and summary. Suppress empty menus.
 
 Use scripts/social.mjs for the six 1200 × 630 cards. Keep titles in the left column, the JS signature above and one wireframe on the right. Check the artwork at message-preview size. Use the collection image as a fallback for related pages.
+
+## The Curiosity Universe • V7.2
+
+The homepage uses the approved five V7 wireframes and positions. A rotating lavender surface frames JS. Orange cubes, a lavender ribbon, a coral bloom and a lime globe frame the four academic disciplines. Ten fixed targets share the original discipline connections. Hover, focus or tap to illuminate the relevant paths. Keep animation inside each target so its name and hit area remain still. A visible pause control stops decorative motion. Label text remains still and screen readers receive the full academic names.
+
+Beyond, the Universe and the orange footer are separate sections. Keep the Universe background fixed at #101017. The local lavender glow stays behind the wireframes. Only the artwork entrance follows scroll progress through --arrival. Leave the neighboring sections’ typography and colors independent.
+
+Use the compact four-satellite composition at 800 px and below and on portrait tablets through 1024 px. The wider composition has ten accomplishment motifs. Reserve the artwork area even while its module loads. Keep the static reduced-motion design aligned with the moving version. The earlier exploration controls belong only in the internal source archive.

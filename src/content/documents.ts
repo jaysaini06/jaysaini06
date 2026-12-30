@@ -6,13 +6,13 @@ const choices = [
     role: "swe",
     name: "Software Engineering",
     mode: 1,
-    digest: process.env.SWE_RESUME_SHA256,
+    digest: "c69dcce4dd1e25941d9f65374584679602de4fc24d615f72007cc5a7a697f2d3",
   },
   {
     role: "pm",
     name: "Product Management",
     mode: 2,
-    digest: process.env.PM_RESUME_SHA256,
+    digest: "4363af23c59ee127484bb690c0e4046c4cedf9e623248595351387d45c5301ad",
   },
 ];
 export function approvedResume(role: string) {

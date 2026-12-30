@@ -31,7 +31,7 @@ try {
       assert.match(response.headers()["x-robots-tag"], /\bnoindex\b/);
       assert.deepEqual(
         await response.body(),
-        readFileSync("source-materials/resume-review/" + file),
+        readFileSync("approved-resumes/" + file),
       );
     }
   }

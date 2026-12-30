@@ -13,14 +13,14 @@ Both original filenames include (1). Both already list four programs and the exp
 ## Verification
 
 - ESLint, strict TypeScript and the Next.js production build passed. Chromium checked 20 routes plus missing pages across 375, 390, 768, 1024, 1440 and 1920 pixels. Automated axe scans passed at 375 and 1440. Internal link, reader, approved download, course count and private-path assertions passed.
-- Chromium, Firefox and Playwright WebKit passed desktop and mobile smoke checks for fonts, artwork, reduced motion, keyboard interactions, navigation, role emphasis and the Apple reader and PDF. WebKit approximates Safari. A public PDF fixture exercised the isolated approval handler, inline and attachment responses, digest rejection and keyboard résumé disclosure. The local preview serves both approved copies. All three engines downloaded matching files and verified role ordering.
+- Chromium, Firefox and Playwright WebKit passed desktop and mobile smoke checks for fonts, artwork, reduced motion, keyboard interactions, navigation, role emphasis and the Apple reader and PDF. WebKit approximates Safari. An approved SWE PDF substituted for both roles exercised the isolated approval handler, inline and attachment responses, digest rejection and keyboard résumé disclosure. The local preview serves both approved copies. All three engines downloaded matching files and verified role ordering.
 - Local Chromium at 390 pixels with cold cache, 100 ms latency and 4 Mbps download recorded 1.18 s LCP, 0.00064 cumulative layout shift, 199 kB transferred JavaScript and 31 ms from selector activation through two animation frames. This is a synthetic sample, not field INP. The home page prioritizes the knot SVG, retains local variable fonts and preserves motion preferences.
 - Verified distinct titles, descriptions, preview metadata, JSON-LD parsing, security headers, disabled indexing and the production origin configuration gate. Reviewed all six social cards at reduced size. Test live unfurls after domain approval.
 - GitHub profile and Barnes & Noble returned 200. LinkedIn returned 999 and Amazon returned 503 to automated requests. Check these manually. The Augment repository URL returned 404 and was removed from public navigation pending confirmation.
 
 ## Launch decisions
 
-Provision the approved copies and matching digests separately when hosting is authorized. Confirm the domain and hosting configuration, review external destinations and authorize release separately. Keep previews excluded from search. Follow README.md and CONTENT_CHECKLIST.md for production verification and outstanding content approvals.
+Git builds now include the two approved PDFs and pinned server-side digests. Confirm the domain and hosting configuration, review external destinations and authorize release separately. Keep previews excluded from search. Follow README.md and CONTENT_CHECKLIST.md for production verification and outstanding content approvals.
 
 ---
 
@@ -88,3 +88,35 @@ The flagship Apple overview presents academic analysis and proposed safeguards. 
 - Every approved download returned a PDF. PDFKit extraction matched all six approved body texts after whitespace normalization and removal of page furniture. Every slide text segment was present in the nine-page PDF. A print regression initially left eight slides hidden. Screen-only visibility now allows all nine in Chromium print emulation and the repeated suite passed.
 - Requests for every file under the ignored source directory returned 404, as did the tested private publication paths. Rendered content checks and inspection of built assets found no tested private markers. Public publication assets comprise only the seven approved PDFs.
 - Physical devices, assistive technology, other browsers, actual printer output and external destinations were not tested.
+
+## V7 • historical design study, now archived
+
+The former Curiosity Multiverse lab at /lab/curiosity was retired in V7.2. It has no public entry point or sitemap entry and requests no indexing. It would be reachable by direct URL on a deployment containing this route. Keep the lab local pending approval.
+
+The graph contains one identity, four academic paths and 27 searchable entries. Shared work connects through one record, including Augment, HWC Engineering, technical writing and the Apple academic draft. The mobile map uses larger discipline controls and a vertical index in place of small pins. The project uses the existing React, CSS, SVG, fonts and Lucide setup. No packages were added.
+
+The verification script covers eight Chromium widths from 320 through 1440 pixels and two widths each for Firefox and Playwright WebKit. It checks keyboard operation, search, related worlds, details, approved routes, privacy, noindex, reduced motion, pausing and rapid interruptions. Axe scans cover the overview and selected Augment at desktop and mobile sizes. The existing portfolio regression suite passed at six sizes.
+
+A local 1440 × 1000 Chromium sample recorded 121 animation frames in two seconds, a 16.7 ms median interval and zero observed layout shift. After three sets of 25 interrupted selections, the map returned to 764 elements and 31 animations. In a separate four-batch stress test, browser counters stayed at 1,959 nodes and 378 listeners. Post-collection JS heap ranged from 4.10 to 4.19 MB. These short local observations cannot establish long-session memory behavior or performance on every device.
+
+Review captures are in .qa/v7. See README.md for integration steps after approval. The current homepage, navigation source and sitemap remain unchanged.
+
+## V7.1 • Enter the Multiverse, now archived
+
+The V7 art direction was approved. The interactive version was subsequently archived in favor of the presentation-only homepage. No public page changes or dependencies were required. The original experiment and test script are recoverable from .qa/v71/v7-original.tgz. The local route remains absent from public navigation and the sitemap and carries noindex metadata.
+
+Use the comparison switch above the map. In Immersive mode try Computer Science → Augment → Political Science → Apple AI governance → Business Analytics. The same shared record supplies the object and its destinations in each universe. Back and Escape retrace the trail. Select Multiverse to return to the overview. Guided paths are manual. The Engineer visits both Java projects and The Storyteller visits both Darklight books. The governance path uses the existing technology governance research question as its responsible technology stop.
+
+The final production build, lint, strict TypeScript, public regression suite and scripts/curiosity.mjs passed. Chromium exercised eight viewport widths from 320 to 1440 pixels. WebKit and Firefox exercised 390 and 1280. Desktop and mobile axe scans covered both modes, the biography with approved résumé controls, the business constellation and Augment. The test also opened all 27 index entries, followed all four journeys and checked the existing detail destinations. Review screenshots, motion frames and tour.webm are in .qa/v71.
+
+The first review revealed an overflowing tablet layout and stale SVG layers after travel. Explicit map sizing and distinct React keys corrected them. Interrupted travel returned to 767 map elements and 31 animations in each test batch. A separate short Chromium sample at 1440 × 1000 measured a median frame interval of 16.7 ms in overview, universe and detail views. Observed cumulative layout shift reached 0.0063 during the detail transition. Four batches of rapid trips retained 1,989 DOM nodes and 393 event listeners after collection, with JS heap ranging from 5.09 to 5.15 MB. This is a local sample. Physical devices, long sessions and native Safari remain unverified.
+
+## V7.2 • The Curiosity Universe, local homepage review
+
+The presentation-only chapter follows Beyond and leads into the original contact footer. The five wireframes and coordinates come from the approved V7 art. Fourteen orbital bodies accompany the wide layout, with four in the compact composition. The only control pauses decorative motion. The illustration loads near the viewport. The current header scrolls out normally and no navigation theme is changed. Native scroll position controls the entry glow, threads and warm exit without pinning.
+
+The complete interactive implementation remains in src/experiments/curiosity-multiverse/v7.1, alongside the original v7 tree. See the internal README for recovery. The local Git recovery branch archive/curiosity-v7.1 points to 314b42b and the source archive commit is b314793. All eight V7 and twelve V7.1 source files were restored in scratch directories and compared byte for byte against the original tarball and Git snapshot respectively. The source archive is visible to repository readers, never intentionally served by the site.
+
+The production build, lint, strict TypeScript, scripts/check.mjs, scripts/browsers.mjs and scripts/universe.mjs passed. The new suite checked eight Chromium sizes between 320 and 1440 pixels plus desktop and phone viewports in Firefox and WebKit. It covers bidirectional scroll, rapid reversals, header and footer colors, anchors, reload, history, reduced motion, pause, offscreen suspension, axe scans, absent lab and archive paths, sitemap and static bundle checks. Existing public route tests passed across six widths. The local throttled Chromium homepage sample measured 1.19 s LCP and 0.00064 CLS. This is a synthetic sample, not field data. WebKit testing does not verify native Safari.
+
+Local screenshots and the two-way scroll recording are in .qa/v72. The integration awaits owner review. No deployment or remote push was performed.

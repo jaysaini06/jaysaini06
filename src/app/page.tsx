@@ -1,3 +1,4 @@
+import Universe from "@/components/universe/Universe";
 import { preload } from "react-dom";
 import { BeyondPreview } from "@/components/BeyondPreview";
 import { LibraryPreview } from "@/components/Library";
@@ -110,6 +111,7 @@ export default function Home() {
       </section>
       <LibraryPreview />
       <BeyondPreview />
+      <Universe />
     </>
   );
 }
